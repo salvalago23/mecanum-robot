@@ -17,7 +17,7 @@ A Mecanum wheel robot can move in any direction without rotating first — forwa
 ## Project structure
 
 ```
-01_mecanum_robot/
+mecanum-robot/
 ├── robot.py        # MecanumRobot class (kinematics + controller) and GraphicsRobot class (visualization)
 ├── simulator.py    # Simulation loop, ODE integration (scipy.odeint), interactive menu
 └── requirements.txt
