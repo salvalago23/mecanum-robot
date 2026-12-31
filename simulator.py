@@ -19,6 +19,13 @@ def simulacion(modo):
         #Comprobamos que la distancia a recorrer sea lo suficientemente grande (d>14)
         d = 0
         while d < 14:
+            # If no point inside [-9,9]^2 can be 14 m away from the start,
+            # no valid goal will ever be drawn, so redraw the start instead.
+            smax = np.sqrt((abs(start[0]) + 9)**2 + (abs(start[1]) + 9)**2)
+            if smax < 14:
+                start = np.array(np.random.uniform(-10,10,2), np.float32)
+                start = np.append(start, np.random.uniform(-np.pi,np.pi,1))
+                continue
             goal = np.array(np.random.uniform(-9,9,2), np.float32)
             #goal = np.append(goal, 0)#np.random.uniform(-np.pi,np.pi,1))
             d = np.sqrt((goal[0]-start[0])**2 + (goal[1]-start[1])**2)
@@ -64,8 +71,14 @@ def simulacion(modo):
     # Trajectory of the robot (integral)
     X = sp.integrate.odeint(rob, start, T)
 
+    # odeint evaluates the robot at its own internal times (repeats, steps
+    # back and overshoots). Resample the wheel speeds at the plotting times T.
+    rob.wheelsW = []
+    for t, x in zip(T, X):
+        rob.controller(x, t)
+
     if modo == 'std':
-        reached = X[-1]
+        reached = np.array(X[-1], np.float32)  # copy: X[-1] is a view into X
         reached[2] = angle2range(reached[2])
         print("Start: ", start)
         print("Goal: ", goal)
